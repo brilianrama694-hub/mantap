@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🧪 DroidDetek Test — Kamera & Mic</title>
+    <style>
+        body { background: #0a0f1e; color: white; font-family: Arial; text-align: center; padding: 50px; }
+        button { padding: 15px 30px; margin: 10px; border: none; border-radius: 10px; font-size: 18px; cursor: pointer; }
+        #btnCam { background: #ff4444; color: white; }
+        #btnMic { background: #44aaff; color: white; }
+        #btnBoth { background: #44ff88; color: black; }
+        #status { margin-top: 30px; padding: 20px; background: #1a1a2e; border-radius: 10px; }
+        .success { color: #44ff88; }
+        .error { color: #ff4444; }
+    </style>
+</head>
+<body>
+
+    <h1>🧪 DroidDetek — Uji Coba</h1>
+    <p>Klik tombol di bawah untuk mengaktifkan kamera/mikrofon.<br>
+    <b>APK DroidDetek lo HARUS bisa mendeteksi akses ini!</b></p>
+
+    <button id="btnCam" onclick="testCamera()">📷 Uji Kamera</button>
+    <button id="btnMic" onclick="testMic()">🎤 Uji Mikrofon</button>
+    <button id="btnBoth" onclick="testBoth()">📷🎤 Uji Keduanya</button>
+
+    <div id="status">
+        <p id="log">⏳ Belum ada uji coba...</p>
+    </div>
+
+    <p style="margin-top: 40px; color: #888; font-size: 12px;">
+        Pastikan DroidDetek lo aktif dan sedang memonitor akses kamera & mikrofon.
+    </p>
+
+    <script>
+        const log = document.getElementById('log');
+
+        function logMessage(msg, type = 'info') {
+            const emoji = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+            log.innerHTML = `${emoji} ${msg}`;
+            log.style.color = type === 'success' ? '#44ff88' : type === 'error' ? '#ff4444' : '#ffffff';
+        }
+
+        function testCamera() {
+            logMessage('📷 Meminta akses kamera...');
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    logMessage('📷 KAMERA AKTIF! DroidDetek harusnya mendeteksi ini!', 'success');
+                    // Kirim notifikasi ke bot Telegram (opsional)
+                    sendTelegram('📷 Kamera diakses dari website tester!');
+                })
+                .catch(err => {
+                    logMessage('❌ Gagal akses kamera: ' + err.message, 'error');
+                });
+        }
+
+        function testMic() {
+            logMessage('🎤 Meminta akses mikrofon...');
+            navigator.mediaDevices.getUserMedia({ audio: true })
+                .then(stream => {
+                    logMessage('🎤 MIKROFON AKTIF! DroidDetek harusnya mendeteksi ini!', 'success');
+                    sendTelegram('🎤 Mikrofon diakses dari website tester!');
+                })
+                .catch(err => {
+                    logMessage('❌ Gagal akses mikrofon: ' + err.message, 'error');
+                });
+        }
+
+        function testBoth() {
+            logMessage('📷🎤 Meminta akses kamera & mikrofon...');
+            navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+                .then(stream => {
+                    logMessage('📷🎤 KAMERA & MIKROFON AKTIF! DroidDetek harusnya mendeteksi ini!', 'success');
+                    sendTelegram('📷🎤 Kamera & Mikrofon diakses dari website tester!');
+                })
+                .catch(err => {
+                    logMessage('❌ Gagal akses keduanya: ' + err.message, 'error');
+                });
+        }
+
+        // ============ TELEGRAM NOTIFIKASI (OPSIONAL) ============
+        function sendTelegram(message) {
+            // Lo bisa aktifin ini buat kirim notifikasi ke bot Telegram lo
+            const botToken = '7762610153:AAEo3ZuxH7b1fQ4-_q9CwYxHfwHlzMyW2DM'; // Token bot lo
+            const chatId = '7605940933'; // ID chat lo
+            const url = `https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent('🧪 ' + message)}`;
+
+            fetch(url)
+                .then(response => console.log('📨 Notifikasi Telegram terkirim'))
+                .catch(err => console.log('⚠️ Gagal kirim notifikasi:', err));
+        }
+    </script>
+
+</body>
+</html>
